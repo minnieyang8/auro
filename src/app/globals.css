@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Clear liquid glass on a neutral grid. Each environment only changes accent and tint. */
+:root, [data-env="auro"] { --ink:#1d1d20; --accent:#b8321c; --on-accent:#fff; --tint:rgb(255 122 69 / .34); }
+[data-env="dmitri"] { --ink:#1b1d26; --accent:#2a35c9; --on-accent:#fff; --tint:rgb(70 90 240 / .30); }
+[data-env="goo"] { --ink:#1f1b27; --accent:#5b21b6; --on-accent:#fff; --tint:rgb(139 92 246 / .30); }
+
+body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+
+@layer components {
+  .canvas { min-height:100dvh; color:var(--ink); background-color:#dfdfe5; background-attachment:fixed;
+    background-image:
+      radial-gradient(42rem 30rem at 92% 6%, var(--tint), transparent 70%),
+      radial-gradient(36rem 30rem at 4% 100%, var(--tint), transparent 70%),
+      linear-gradient(rgb(255 255 255 / .7) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / .7) 1px, transparent 1px);
+    background-size:auto, auto, 9rem 9rem, 9rem 9rem; }
+  .glass { background:linear-gradient(135deg, rgb(255 255 255 / .55), rgb(255 255 255 / .22) 45%, rgb(255 255 255 / .42)); border:1px solid rgb(255 255 255 / .85); border-radius:2rem;
+    box-shadow:inset 1px 1px 1px #fff, inset -1px -1px 2px rgb(255 255 255 / .9), inset 0 -10px 24px rgb(255 255 255 / .35), 0 18px 40px rgb(40 40 60 / .16);
+    backdrop-filter:blur(10px) saturate(170%); -webkit-backdrop-filter:blur(10px) saturate(170%); }
+  .droplet { border-radius:999px; background:radial-gradient(circle at 30% 20%, rgb(255 255 255 / .6), rgb(255 255 255 / .06) 55%, rgb(255 255 255 / .28)); border:1px solid rgb(255 255 255 / .9);
+    box-shadow:inset 2px 2px 3px #fff, inset -3px -4px 10px rgb(90 90 120 / .14), 0 10px 22px rgb(40 40 60 / .18); }
+  /* Edge wobble. Added only where the browser can refract the backdrop. */
+  .refract { backdrop-filter:url(#liquid) blur(1px) saturate(170%); }
+  .solid { background:#fff; border-radius:1.25rem; }
+  .field { min-height:2.75rem; width:100%; border-radius:.875rem; border:1px solid rgb(30 15 60 / .28); background:#fff; padding:.5rem .875rem; font:inherit; font-weight:400; }
+  .btn { min-height:2.75rem; border-radius:999px; background:var(--accent); color:var(--on-accent); padding:0 1.25rem; font-weight:600; cursor:pointer; }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  .navlink { min-height:2.75rem; display:flex; align-items:center; justify-content:center; gap:.625rem; border-radius:999px; padding:0 .875rem; font-weight:600; font-size:.875rem; transition:background .2s; }
+  .navlink[aria-current="page"] { color:var(--accent); background:rgb(255 255 255 / .55); box-shadow:inset 2px 2px 3px #fff, inset -2px -3px 8px rgb(90 90 120 / .14), 0 6px 14px rgb(40 40 60 / .16); }
+}
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+@media (prefers-reduced-transparency: reduce) { .glass, .droplet { background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none; } }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
