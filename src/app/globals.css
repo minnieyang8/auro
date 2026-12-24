@@ -26,6 +26,9 @@ body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Ro
   .field { min-height:2.75rem; width:100%; border-radius:.875rem; border:1px solid rgb(30 15 60 / .28); background:#fff; padding:.5rem .875rem; font:inherit; font-weight:400; }
   .btn { min-height:2.75rem; border-radius:999px; background:var(--accent); color:var(--on-accent); padding:0 1.25rem; font-weight:600; cursor:pointer; }
   .btn:disabled { opacity:.6; cursor:wait; }
+  .chip { display:inline-flex; align-items:center; min-height:2.75rem; border-radius:999px; border:1px solid rgb(30 15 60 / .2); background:rgb(255 255 255 / .8); padding:0 1rem; font-size:.875rem; font-weight:600; cursor:pointer; }
+  .chip[aria-current="page"] { background:var(--accent); color:var(--on-accent); }
+  .check { display:grid; place-items:center; width:2.75rem; height:2.75rem; flex:none; border-radius:999px; border:2px solid var(--accent); color:var(--accent); font-weight:700; cursor:pointer; }
   .navlink { min-height:2.75rem; display:flex; align-items:center; justify-content:center; gap:.625rem; border-radius:999px; padding:0 .875rem; font-weight:600; font-size:.875rem; transition:background .2s; }
   .navlink[aria-current="page"] { color:var(--accent); background:rgb(255 255 255 / .55); box-shadow:inset 2px 2px 3px #fff, inset -2px -3px 8px rgb(90 90 120 / .14), 0 6px 14px rgb(40 40 60 / .16); }
 }

@@ -21,7 +21,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const env = path.startsWith("/dmitri") ? "dmitri" : path.startsWith("/goo") ? "goo" : "auro";
   const link = ({ href, label, icon: Icon }: Item, withLabel: boolean) => (
-    <Link key={href} href={href} className="navlink" aria-current={path === href ? "page" : undefined} aria-label={label}>
+    <Link key={href} href={href} className="navlink" aria-current={path === href || path.startsWith(`${href}/`) ? "page" : undefined} aria-label={label}>
       <Icon size={18} aria-hidden />{withLabel && <span>{label}</span>}
     </Link>
   );
@@ -33,7 +33,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Account" className="mt-auto flex flex-col gap-1">{ACCOUNT_LINKS.map((i) => link(i, !collapsed))}</nav>
       </aside>
       <main className="mx-auto w-full min-w-0 max-w-4xl flex-1 p-4 pb-28 md:pb-4">{children}</main>
-      <nav aria-label="Main" className="glass fixed inset-x-2 bottom-3 flex items-center justify-between p-1 md:hidden [&_.navlink]:gap-1 [&_.navlink]:px-2.5">
+      <nav aria-label="Main" className="glass !bg-white/85 fixed inset-x-2 bottom-3 flex items-center justify-between p-1 md:hidden [&_.navlink]:gap-1 [&_.navlink]:px-2.5">
         {[...ENVIRONMENT_LINKS, ...ACCOUNT_LINKS].map((i) => link(i, ENVIRONMENT_LINKS.includes(i)))}
       </nav>
     </div>

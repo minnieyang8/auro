@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
@@ -11,9 +12,10 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   const password = String(form.get("password") ?? "");
   if (!email || !password) return { error: "Enter your email and password." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message };
-  redirect("/auro");
+  const settings = await supabase.from("user_settings").select("home_environment").eq("user_id", data.user.id).maybeSingle();
+  redirect(`/${settings.data?.home_environment ?? "auro"}`);
 }
 
 export async function signup(_: FormState, form: FormData): Promise<FormState> {
@@ -64,4 +66,15 @@ export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+export async function saveHomeEnvironment(form: FormData) {
+  const value = String(form.get("home_environment"));
+  if (!["auro", "dmitri", "goo"].includes(value)) throw new Error("Unknown environment.");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("user_settings").update({ home_environment: value }).eq("user_id", user.id);
+  if (error) throw new Error("Could not save your preference.");
+  revalidatePath("/settings");
 }

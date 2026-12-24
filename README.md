@@ -21,17 +21,4 @@ Next.js (App Router), TypeScript, Tailwind, Supabase (Auth, Postgres, Row Level 
 Create a Google Cloud OAuth client, add it under Supabase > Authentication > Providers > Google,
 enable manual identity linking, then set `NEXT_PUBLIC_GOOGLE_AUTH=true`.
 
-## Status
-| Phase | Scope | State |
-|---|---|---|
-| 1 | Foundation, design system, accounts | Built |
-| 2–3 | Personal and academic features | Not started |
-| 4–5 | Social, messaging, study rooms | Not started |
-| 6–8 | AI, integrations, admin, notifications | Not started |
-| 9–10 | Hardening, production release | Not started |
-
-## Known gaps
-- Google sign-in and account linking are wired but untested until a Google client exists.
-- The app icon is a temporary mark; the DMITRI mascot is not yet added.
-- Installable as a web app, but there is no offline support yet.
-- Supabase's built-in email sender is heavily rate limited; add custom SMTP (for example Resend) before inviting users.
+See `docs/STATUS.md` for the development checklist.
