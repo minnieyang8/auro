@@ -1,12 +1,12 @@
 "use client";
-import { useActionState } from "react";
+import { useSaveForm } from "@/components/useSaveForm";
 import { saveProfile } from "./actions";
 import type { ProfileInput } from "@/lib/validation";
 
 export function ProfileForm({ profile }: { profile: ProfileInput }) {
-  const [state, action, pending] = useActionState(saveProfile, {});
+  const { state, pending, form } = useSaveForm(saveProfile);
   return (
-    <form action={action} className="solid flex flex-col gap-4 p-5">
+    <form {...form} className="solid flex flex-col gap-4 p-5">
       <label className="text-sm font-medium">Username<input className="field" name="username" defaultValue={profile.username ?? ""} maxLength={24} /></label>
       <label className="text-sm font-medium">Display name<input className="field" name="display_name" defaultValue={profile.display_name} maxLength={60} /></label>
       <label className="text-sm font-medium">Bio<textarea className="field" name="bio" rows={4} defaultValue={profile.bio} maxLength={280} /></label>

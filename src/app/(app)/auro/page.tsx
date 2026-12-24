@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GoalsCard, HabitsCard } from "@/components/DashboardCards";
 import { EnvironmentHome } from "@/components/EnvironmentHome";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -26,6 +27,8 @@ export default async function Auro() {
         ))}
         <Link href="/auro/tasks" className="btn flex items-center justify-center">Manage tasks</Link>
       </section>
+      <HabitsCard />
+      <GoalsCard />
     </EnvironmentHome>
   );
 }

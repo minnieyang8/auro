@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { notFound } from "next/navigation";
-import { TaskActions } from "@/components/TaskActions";
+import { ItemActions } from "@/components/ItemActions";
 import { TaskForm } from "@/components/TaskForm";
+import { isUuid } from "@/lib/organise";
 import { requireUser } from "@/lib/supabase/server";
-import { isUuid, type Task } from "@/lib/tasks";
+import { type Task } from "@/lib/tasks";
 import { addSubtask, changeSubtask, updateTask } from "../actions";
 
 export const metadata = { title: "Task" };
@@ -12,17 +14,20 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const { supabase } = await requireUser();
-  const [task, subtasks] = await Promise.all([
+  const [task, subtasks, goals] = await Promise.all([
     supabase.from("tasks").select("*").eq("id", id).maybeSingle(),
     supabase.from("subtasks").select("id, title, done").eq("task_id", id).order("created_at"),
+    supabase.from("goals").select("id, title, hidden_at, archived_at").order("title"),
   ]);
-  if (task.error || subtasks.error) throw new Error("Could not load this task.");
+  if (task.error || subtasks.error || goals.error) throw new Error("Could not load this task.");
   if (!task.data) notFound();
   const t = task.data as Task;
+  // Keep the current link selectable even if that goal is now hidden or archived.
+  const choices = goals.data.filter((g) => g.id === t.goal_id || (!g.hidden_at && !g.archived_at));
   return (
     <div className="flex flex-col gap-4">
       <Link href="/auro/tasks" className="text-sm font-medium underline">All tasks</Link>
-      <section className="solid p-5"><TaskForm key={t.id} action={updateTask} task={t} submit="Save changes" /></section>
+      <section className="solid p-5"><TaskForm key={t.id} action={updateTask} task={t} goals={choices} submit="Save changes" /></section>
       <section className="solid flex flex-col gap-2 p-5">
         <h2 className="font-semibold">Subtasks</h2>
         {subtasks.data.map((s) => (
@@ -30,7 +35,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
             <input type="hidden" name="id" value={s.id} /><input type="hidden" name="task_id" value={t.id} />
             <button className="check" name="change" value={s.done ? "undone" : "done"} aria-label={`${s.done ? "Reopen" : "Complete"} ${s.title}`}>{s.done ? "✓" : ""}</button>
             <span className={`min-w-0 flex-1 break-words text-sm ${s.done ? "line-through opacity-60" : ""}`}>{s.title}</span>
-            <button className="chip" name="change" value="delete" aria-label={`Delete ${s.title}`}>Delete</button>
+            <ConfirmButton className="chip" name="change" value="delete" aria-label={`Delete ${s.title}`} message="Permanently delete this subtask?">Delete</ConfirmButton>
           </form>
         ))}
         <form action={addSubtask} className="flex gap-2">
@@ -39,7 +44,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           <button className="btn">Add</button>
         </form>
       </section>
-      <TaskActions task={t} />
+      <ItemActions kind="task" item={t} />
     </div>
   );
 }

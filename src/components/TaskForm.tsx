@@ -1,16 +1,18 @@
 "use client";
-import { useActionState } from "react";
+import { useSaveForm } from "@/components/useSaveForm";
 import type { FormState } from "@/app/(auth)/actions";
+import { FormMessage } from "@/components/FormMessage";
 import { PRIORITIES, type Task } from "@/lib/tasks";
 
-export function TaskForm({ action, task, submit }: {
+export function TaskForm({ action, task, goals, submit }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   task?: Task;
+  goals: { id: string; title: string }[];
   submit: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const { state, pending, form } = useSaveForm(action, { resetOnSuccess: !task });
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-2">
+    <form {...form} className="grid gap-3 sm:grid-cols-2">
       {task && <input type="hidden" name="id" value={task.id} />}
       <label className="text-sm font-medium sm:col-span-2">Title<input className="field" name="title" required maxLength={200} defaultValue={task?.title} /></label>
       <label className="text-sm font-medium sm:col-span-2">Description<textarea className="field" name="description" rows={3} maxLength={4000} defaultValue={task?.description} /></label>
@@ -21,8 +23,10 @@ export function TaskForm({ action, task, submit }: {
       <label className="text-sm font-medium">Start date<input className="field" type="date" name="start_date" defaultValue={task?.start_date ?? ""} /></label>
       <label className="text-sm font-medium">Due date<input className="field" type="date" name="due_date" defaultValue={task?.due_date ?? ""} /></label>
       <label className="text-sm font-medium sm:col-span-2">Tags, separated by commas<input className="field" name="tags" defaultValue={task?.tags.join(", ")} /></label>
-      {state.error && <p role="alert" className="text-sm font-medium text-red-800 sm:col-span-2">{state.error}</p>}
-      {state.message && <p role="status" className="text-sm font-medium sm:col-span-2">{state.message}</p>}
+      <label className="text-sm font-medium sm:col-span-2">Goal
+        <select className="field" name="goal_id" defaultValue={task?.goal_id ?? ""}><option value="">No goal</option>{goals.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select>
+      </label>
+      <FormMessage state={state} />
       <button className="btn sm:col-span-2" disabled={pending}>{pending ? "Saving…" : submit}</button>
     </form>
   );

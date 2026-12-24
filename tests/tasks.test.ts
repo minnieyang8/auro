@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isUuid, likePattern, parseTask } from "../src/lib/tasks.ts";
+import { likePattern, parseTask } from "../src/lib/tasks.ts";
+import { isUuid } from "../src/lib/organise.ts";
 
 const form = (v: Record<string, string>) => { const f = new FormData(); for (const [k, x] of Object.entries(v)) f.set(k, x); return f; };
 
 test("a minimal task gets defaults", () => {
-  assert.deepEqual(parseTask(form({ title: " Read " })), { data: { title: "Read", description: "", priority: "medium", start_date: null, due_date: null, category: "", tags: [] } });
+  assert.deepEqual(parseTask(form({ title: " Read " })), { data: { title: "Read", description: "", priority: "medium", start_date: null, due_date: null, category: "", tags: [], goal_id: null } });
 });
 test("tags are trimmed and deduplicated", () => {
   const r = parseTask(form({ title: "x", tags: "a, b ,a,," }));

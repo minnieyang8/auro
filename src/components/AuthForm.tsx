@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useSaveForm } from "@/components/useSaveForm";
 import type { FormState } from "@/app/(auth)/actions";
 import type { Field } from "@/lib/fields";
 
@@ -8,9 +8,9 @@ export function AuthForm({ action, fields, submit }: {
   fields: Field[];
   submit: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const { state, pending, form } = useSaveForm(action);
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form {...form} className="flex flex-col gap-4">
       {fields.map((f) => (
         <label key={f.name} className="flex flex-col gap-1 text-sm font-medium">
           {f.label}
