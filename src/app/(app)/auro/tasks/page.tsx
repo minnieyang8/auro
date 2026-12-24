@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ItemActions } from "@/components/ItemActions";
 import { ViewTabs } from "@/components/ViewTabs";
+import { excluding, inactiveSeries } from "@/lib/calendar-query";
 import { applyView, toView } from "@/lib/organise";
 import { TaskForm } from "@/components/TaskForm";
 import { requireUser } from "@/lib/supabase/server";
@@ -21,6 +22,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Se
   const { supabase } = await requireUser();
   const { data: goals } = await applyView(supabase.from("goals").select("id, title"), "active").order("title");
   let query = applyView(supabase.from("tasks").select("*", { count: "exact" }), view);
+  if (view === "active") query = query.or(excluding(await inactiveSeries()));
   if (status === "open") query = query.is("completed_at", null);
   if (status === "done") query = query.not("completed_at", "is", null);
   if (priority) query = query.eq("priority", priority);
@@ -41,6 +43,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Se
         <summary className="cursor-pointer font-semibold">New task</summary>
         <div className="mt-4"><TaskForm action={createTask} goals={goals ?? []} submit="Add task" /></div>
       </details>
+      <Link href="/auro/repeating" className="chip self-start">Repeating tasks</Link>
       <ViewTabs view={view} href={(v) => href({ view: v, status: v === "active" ? "open" : "all" })} />
       <form className="solid grid gap-2 p-3 sm:grid-cols-5" action="/auro/tasks" key={JSON.stringify(params)}>
         <input type="hidden" name="view" value={view} />
@@ -63,7 +66,7 @@ export default async function Tasks({ searchParams }: { searchParams: Promise<Se
                 </form>
                 <Link href={`/auro/tasks/${t.id}`} className="min-w-0 flex-1 break-words">
                   <span className={`font-semibold ${t.completed_at ? "line-through opacity-60" : ""}`}>{t.title}</span>
-                  <span className="block text-xs">{[`${t.priority[0].toUpperCase()}${t.priority.slice(1)} priority`, t.due_date && `Due ${t.due_date}`, t.category, ...t.tags.map((x) => `#${x}`)].filter(Boolean).join(" · ")}</span>
+                  <span className="block text-xs">{[`${t.priority[0].toUpperCase()}${t.priority.slice(1)} priority`, t.due_date && `Due ${t.due_date}`, t.series_id && "Repeats", t.category, ...t.tags.map((x) => `#${x}`)].filter(Boolean).join(" · ")}</span>
                 </Link>
               </div>
               <ItemActions kind="task" item={t} />

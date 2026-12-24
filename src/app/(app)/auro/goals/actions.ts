@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { parseDate } from "@/lib/dates";
 import { parseGoal } from "@/lib/goals";
 import { FAILED, formId, updateOwned } from "@/lib/server-actions";
 import { requireUser } from "@/lib/supabase/server";
@@ -33,9 +34,10 @@ export async function completeGoal(form: FormData) {
 
 export async function addMilestone(form: FormData) {
   const title = String(form.get("title") ?? "").trim().slice(0, 200);
-  if (!title) return;
+  const due_date = parseDate(String(form.get("due_date") ?? ""));
+  if (!title || due_date === undefined) return;
   const { supabase } = await requireUser();
-  const { error } = await supabase.from("goal_milestones").insert({ goal_id: formId(form, "goal_id"), title });
+  const { error } = await supabase.from("goal_milestones").insert({ goal_id: formId(form, "goal_id"), title, due_date });
   if (error) throw new Error(FAILED);
   refresh();
 }
@@ -46,5 +48,12 @@ export async function changeMilestone(form: FormData) {
   const query = form.get("change") === "delete" ? table.delete() : table.update({ done: form.get("change") === "done" });
   const { error } = await query.eq("id", formId(form));
   if (error) throw new Error(FAILED);
+  refresh();
+}
+
+export async function dateMilestone(form: FormData) {
+  const due_date = parseDate(String(form.get("due_date") ?? ""));
+  if (due_date === undefined) return;
+  if (!(await updateOwned("goal_milestones", formId(form), { due_date }))) throw new Error(FAILED);
   refresh();
 }

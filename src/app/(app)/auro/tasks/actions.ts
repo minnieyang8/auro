@@ -18,7 +18,7 @@ export async function createTask(_: FormState, form: FormData): Promise<FormStat
 export async function updateTask(_: FormState, form: FormData): Promise<FormState> {
   const parsed = parseTask(form);
   if ("error" in parsed) return { error: parsed.error };
-  if (!(await updateOwned("tasks", formId(form), parsed.data))) return { error: FAILED };
+  if (!(await updateOwned("tasks", formId(form), { ...parsed.data, edited: true }))) return { error: FAILED };
   revalidatePath("/auro", "layout");
   return { message: "Saved." };
 }

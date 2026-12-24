@@ -6,7 +6,7 @@ import { ItemActions } from "@/components/ItemActions";
 import { goalProgress, type Goal } from "@/lib/goals";
 import { isUuid } from "@/lib/organise";
 import { requireUser } from "@/lib/supabase/server";
-import { addMilestone, changeMilestone, completeGoal, updateGoal } from "../actions";
+import { addMilestone, changeMilestone, completeGoal, dateMilestone, updateGoal } from "../actions";
 
 export const metadata = { title: "Goal" };
 
@@ -15,7 +15,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
   if (!isUuid(id)) notFound();
   const { supabase } = await requireUser();
   const [goal, tasks] = await Promise.all([
-    supabase.from("goals").select("*, goal_milestones(id, title, done)").eq("id", id).order("created_at", { referencedTable: "goal_milestones" }).maybeSingle(),
+    supabase.from("goals").select("*, goal_milestones(id, title, done, due_date)").eq("id", id).order("created_at", { referencedTable: "goal_milestones" }).maybeSingle(),
     supabase.from("tasks").select("id, title, completed_at").eq("goal_id", id).is("hidden_at", null).is("archived_at", null).order("created_at"),
   ]);
   if (goal.error || tasks.error) throw new Error("Could not load this goal.");
@@ -33,16 +33,24 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
       <section className="solid flex flex-col gap-2 p-5">
         <h2 className="font-semibold">Milestones</h2>
         {g.goal_milestones.map((m) => (
-          <form key={m.id} action={changeMilestone} className="flex items-center gap-3">
+          <div key={m.id} className="flex flex-col gap-1">
+          <form action={changeMilestone} className="flex items-center gap-3">
             <input type="hidden" name="id" value={m.id} />
             <button className="check" name="change" value={m.done ? "undone" : "done"} aria-label={`${m.done ? "Reopen" : "Complete"} ${m.title}`}>{m.done ? "✓" : ""}</button>
             <span className={`min-w-0 flex-1 break-words text-sm ${m.done ? "line-through opacity-60" : ""}`}>{m.title}</span>
             <ConfirmButton className="chip" name="change" value="delete" aria-label={`Delete ${m.title}`} message="Permanently delete this milestone?">Delete</ConfirmButton>
           </form>
+          <form action={dateMilestone} className="flex gap-2 pl-14">
+            <input type="hidden" name="id" value={m.id} />
+            <input className="field" type="date" name="due_date" aria-label={`Date for ${m.title}`} key={m.due_date} defaultValue={m.due_date ?? ""} />
+            <button className="chip">Set date</button>
+          </form>
+          </div>
         ))}
-        <form action={addMilestone} className="flex gap-2">
+        <form action={addMilestone} className="flex flex-wrap gap-2 sm:flex-nowrap">
           <input type="hidden" name="goal_id" value={g.id} />
           <input className="field" name="title" maxLength={200} required aria-label="New milestone" placeholder="New milestone" />
+          <input className="field" type="date" name="due_date" aria-label="New milestone date" />
           <button className="btn">Add</button>
         </form>
       </section>

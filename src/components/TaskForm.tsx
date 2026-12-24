@@ -4,16 +4,20 @@ import type { FormState } from "@/app/(auth)/actions";
 import { FormMessage } from "@/components/FormMessage";
 import { PRIORITIES, type Task } from "@/lib/tasks";
 
-export function TaskForm({ action, task, goals, submit }: {
+export function TaskForm({ action, task, goals, submit, keep, hidden }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
-  task?: Task;
+  task?: Omit<Task, "id" | "series_id" | "occurrence_date" | "hidden_at" | "archived_at" | "goal_id"> & { id?: string; goal_id: string | null };
+  /** Keep the typed values after saving. */
+  keep?: boolean;
+  hidden?: Record<string, string>;
   goals: { id: string; title: string }[];
   submit: string;
 }) {
-  const { state, pending, form } = useSaveForm(action, { resetOnSuccess: !task });
+  const { state, pending, form } = useSaveForm(action, { resetOnSuccess: !task && !keep });
   return (
     <form {...form} className="grid gap-3 sm:grid-cols-2">
-      {task && <input type="hidden" name="id" value={task.id} />}
+      {task?.id && <input type="hidden" name="id" value={task.id} />}
+      {Object.entries(hidden ?? {}).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <label className="text-sm font-medium sm:col-span-2">Title<input className="field" name="title" required maxLength={200} defaultValue={task?.title} /></label>
       <label className="text-sm font-medium sm:col-span-2">Description<textarea className="field" name="description" rows={3} maxLength={4000} defaultValue={task?.description} /></label>
       <label className="text-sm font-medium">Priority

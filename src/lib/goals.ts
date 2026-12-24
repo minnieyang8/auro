@@ -5,7 +5,7 @@ export type Horizon = keyof typeof HORIZONS;
 export type Goal = {
   id: string; title: string; description: string; reflections: string; category: string; horizon: Horizon;
   target_date: string | null; progress: number; completed_at: string | null; hidden_at: string | null; archived_at: string | null;
-  goal_milestones: { id: string; title: string; done: boolean }[];
+  goal_milestones: { id: string; title: string; done: boolean; due_date?: string | null }[];
 };
 
 /** Milestones decide progress when there are any; otherwise the manual figure does. */

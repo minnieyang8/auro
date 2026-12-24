@@ -8,7 +8,7 @@ export const PAGE_SIZE = 30;
 export type Task = {
   id: string; title: string; description: string; priority: Priority;
   start_date: string | null; due_date: string | null; category: string; tags: string[];
-  goal_id: string | null; completed_at: string | null; hidden_at: string | null; archived_at: string | null;
+  series_id: string | null; occurrence_date: string | null; goal_id: string | null; completed_at: string | null; hidden_at: string | null; archived_at: string | null;
 };
 export type TaskInput = Pick<Task, "title" | "description" | "priority" | "start_date" | "due_date" | "category" | "tags" | "goal_id">;
 

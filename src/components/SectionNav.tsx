@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [["/auro", "Home"], ["/auro/tasks", "Tasks"], ["/auro/goals", "Goals"], ["/auro/habits", "Habits"]];
+const LINKS = [["/auro", "Home"], ["/auro/calendar", "Calendar"], ["/auro/tasks", "Tasks"], ["/auro/repeating", "Repeating"], ["/auro/goals", "Goals"], ["/auro/habits", "Habits"], ["/auro/archive", "Archive"]];
 
 export function SectionNav() {
   const path = usePathname();

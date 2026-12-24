@@ -27,6 +27,12 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="flex flex-col gap-4">
       <Link href="/auro/tasks" className="text-sm font-medium underline">All tasks</Link>
+      {t.series_id && (
+        <p className="solid flex flex-wrap items-center gap-2 p-4 text-sm">
+          <span className="min-w-0 flex-1">This is <strong>one occurrence</strong> ({t.occurrence_date}) of a repeating task. Changes and deletion here affect only this one.</span>
+          <Link href={`/auro/repeating/${t.series_id}`} className="chip">Edit whole series</Link>
+        </p>
+      )}
       <section className="solid p-5"><TaskForm key={t.id} action={updateTask} task={t} goals={choices} submit="Save changes" /></section>
       <section className="solid flex flex-col gap-2 p-5">
         <h2 className="font-semibold">Subtasks</h2>

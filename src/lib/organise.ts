@@ -1,8 +1,9 @@
 // The single definition of hide, archive, restore and delete. New modules register here.
 export const KINDS = {
-  task: { table: "tasks", path: "/auro/tasks", warning: "Permanently delete this task and its subtasks?" },
-  goal: { table: "goals", path: "/auro/goals", warning: "Permanently delete this goal and its milestones? Linked tasks are kept but unlinked." },
-  habit: { table: "habits", path: "/auro/habits", warning: "Permanently delete this habit and its whole check-in history?" },
+  task: { table: "tasks", label: "Task", path: "/auro/tasks", warning: "Permanently delete this task and its subtasks?" },
+  goal: { table: "goals", label: "Goal", path: "/auro/goals", warning: "Permanently delete this goal and its milestones? Linked tasks are kept but unlinked." },
+  habit: { table: "habits", label: "Habit", path: "/auro/habits", warning: "Permanently delete this habit and its whole check-in history?" },
+  series: { table: "task_series", label: "Repeating task", path: "/auro/repeating", warning: "Permanently delete the whole series, including completed occurrences? Archive it instead to keep them." },
 } as const;
 export type Kind = keyof typeof KINDS;
 
@@ -30,3 +31,14 @@ export function applyView<Q extends { is(c: string, v: null): Q; not(c: string, 
 }
 
 export const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
+/** Groups "kind:id" values from a bulk form, rejecting anything else. */
+export function parseSelection(values: string[]): Partial<Record<Kind, string[]>> {
+  const groups: Partial<Record<Kind, string[]>> = {};
+  for (const value of values.slice(0, 400)) {
+    const [kind, id] = value.split(":");
+    if (!Object.hasOwn(KINDS, kind) || !isUuid(id ?? "")) throw new Error("Invalid selection.");
+    (groups[kind as Kind] ??= []).push(id);
+  }
+  return groups;
+}
