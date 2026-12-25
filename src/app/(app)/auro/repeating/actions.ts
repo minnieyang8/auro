@@ -2,7 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { parseDate } from "@/lib/dates";
-import { occursOn } from "@/lib/recurrence";
+import { addDays } from "@/lib/dates";
+import { keptMonthDay, occurrences, occursOn } from "@/lib/recurrence";
 import { parseSeries, type Series } from "@/lib/series";
 import { FAILED, formId, updateOwned } from "@/lib/server-actions";
 import { requireUser } from "@/lib/supabase/server";
@@ -26,14 +27,42 @@ export async function updateSeries(_: FormState, form: FormData): Promise<FormSt
   const parsed = parseSeries(form);
   if (!parsed.data) return { error: parsed.error };
   const id = formId(form);
-  if (!(await updateOwned("task_series", id, parsed.data))) return { error: FAILED };
-  const { title, description, priority, category, tags, goal_id } = parsed.data;
   const { supabase } = await requireUser();
+  const old = await supabase.from("task_series").select("*").eq("id", id).maybeSingle();
+  if (old.error || !old.data) return { error: FAILED };
+  const month_day = keptMonthDay(old.data as Series, parsed.data);
+  if (!(await updateOwned("task_series", id, { ...parsed.data, month_day }))) return { error: FAILED };
+  const { title, description, priority, category, tags, goal_id } = parsed.data;
   const { error } = await supabase.from("tasks").update({ title, description, priority, category, tags, goal_id })
     .eq("series_id", id).eq("edited", false).is("completed_at", null);
   if (error) return { error: FAILED };
   refresh();
   return { message: "Series saved." };
+}
+
+/** Changes the chosen occurrence and everything after it. Earlier dates are left exactly as they were. */
+export async function updateFuture(_: FormState, form: FormData): Promise<FormState> {
+  const parsed = parseSeries(form);
+  if (!parsed.data) return { error: parsed.error };
+  const id = formId(form);
+  const from = parseDate(String(form.get("from")));
+  const { supabase } = await requireUser();
+  const [old, rows] = await Promise.all([
+    supabase.from("task_series").select("*").eq("id", id).maybeSingle(),
+    supabase.from("tasks").select("occurrence_date").eq("series_id", id).limit(1000),
+  ]);
+  if (old.error || rows.error || !old.data || !from) return { error: FAILED };
+  const series = old.data as Series;
+  if (!occursOn(series, from) && !rows.data.some((r) => r.occurrence_date === from)) return { error: "That date isn't part of this series." };
+  if (parsed.data.start_date < from) return { error: `The new schedule can't start before ${from}.` };
+  // With nothing before the chosen date there is no past to keep, so no second series is needed.
+  const past = occurrences(series, series.start_date, addDays(from, -1)).length > 0 || rows.data.some((r) => r.occurrence_date! < from);
+  const { data, error } = await supabase.rpc("change_series_from", {
+    p_series: id, p_from: from, p_new: { ...parsed.data, month_day: keptMonthDay(series, parsed.data) }, p_in_place: !past,
+  });
+  if (error) return { error: FAILED };
+  refresh();
+  redirect(`/auro/repeating/${data}`);
 }
 
 /** The series and date from a form, checked against the rule. */

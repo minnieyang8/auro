@@ -3,7 +3,7 @@ export const KINDS = {
   task: { table: "tasks", label: "Task", path: "/auro/tasks", warning: "Permanently delete this task and its subtasks?" },
   goal: { table: "goals", label: "Goal", path: "/auro/goals", warning: "Permanently delete this goal and its milestones? Linked tasks are kept but unlinked." },
   habit: { table: "habits", label: "Habit", path: "/auro/habits", warning: "Permanently delete this habit and its whole check-in history?" },
-  series: { table: "task_series", label: "Repeating task", path: "/auro/repeating", warning: "Permanently delete the whole series, including completed occurrences? Archive it instead to keep them." },
+  series: { table: "task_series", label: "Repeating task", path: "/auro/repeating", warning: "Delete this repeating task? Future and unfinished dates stop. Completed ones are kept as ordinary tasks." },
 } as const;
 export type Kind = keyof typeof KINDS;
 

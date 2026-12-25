@@ -16,7 +16,7 @@ declare n int; g uuid := current_setting('test.goal')::uuid; h uuid := current_s
 begin
   foreach t in array array['goals', 'goal_milestones', 'habits', 'habit_checkins'] loop
     execute format('select count(*) from public.%I', t) into n;  assert n = 0, 'A reads ' || t;
-    execute format('delete from public.%I', t); get diagnostics n = row_count; assert n = 0, 'A deletes ' || t;
+    execute format('delete from public.%I where user_id = %L', t, '00000000-0000-0000-0000-00000000000b'); get diagnostics n = row_count; assert n = 0, 'A deletes ' || t;
   end loop;
   update public.goals set title = 'x' where id = g;  get diagnostics n = row_count; assert n = 0, 'A updates goal';
   update public.habits set title = 'x' where id = h; get diagnostics n = row_count; assert n = 0, 'A updates habit';

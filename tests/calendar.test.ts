@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildEvents, range, shift, type Sources } from "../src/lib/calendar.ts";
 import { todayIn } from "../src/lib/dates.ts";
 import { parseSelection } from "../src/lib/organise.ts";
-import { occurrences, type Rule } from "../src/lib/recurrence.ts";
+import { keptMonthDay, occurrences, type Rule } from "../src/lib/recurrence.ts";
 import { parseSeries, repeatOf } from "../src/lib/series.ts";
 
 // 7 December 2026 is a Monday.
@@ -21,6 +21,13 @@ test("monthly clamps to short months, including leap years, and recovers", () =>
   const r = rule({ frequency: "monthly", start_date: "2027-12-31" });
   assert.deepEqual(occurrences(r, "2027-12-01", "2028-04-30"), ["2027-12-31", "2028-01-31", "2028-02-29", "2028-03-31", "2028-04-30"]);
   assert.deepEqual(occurrences(rule({ frequency: "monthly", every: 2 }), "2026-12-01", "2027-04-30"), ["2026-12-07", "2027-02-07", "2027-04-07"]);
+});
+test("a split monthly series keeps its intended day", () => {
+  const old = rule({ frequency: "monthly", start_date: "2027-01-31" });
+  const month_day = keptMonthDay(old, { ...old, start_date: "2027-02-28" });
+  assert.equal(month_day, 31);
+  assert.deepEqual(occurrences({ ...old, start_date: "2027-02-28", month_day }, "2027-02-01", "2027-04-30"), ["2027-02-28", "2027-03-31", "2027-04-30"]);
+  assert.equal(keptMonthDay(old, { ...old, start_date: "2027-03-05" }), null);
 });
 test("clock changes and timezones don't move calendar dates", () => {
   assert.equal(occurrences(rule({ start_date: "2027-03-27" }), "2027-03-27", "2027-03-30").length, 4);

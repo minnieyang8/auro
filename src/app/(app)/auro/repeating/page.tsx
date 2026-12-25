@@ -39,6 +39,7 @@ export default async function Repeating({ searchParams }: { searchParams: Promis
               <span className="font-semibold">{s.title}</span>
               <span className="block text-xs">{describeRule(s)}</span>
             </Link>
+            {view === "active" && !next && <p className="text-sm">No more dates.</p>}
             {next && <Link href={`/auro/repeating/${s.id}/${next}`} className="text-sm underline">Next date: {next}</Link>}
             <ItemActions kind="series" item={s} />
           </article>

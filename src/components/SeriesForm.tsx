@@ -7,12 +7,14 @@ import { DAY_NAMES } from "@/lib/habits";
 import { REPEATS, repeatOf, type Series } from "@/lib/series";
 import { PRIORITIES } from "@/lib/tasks";
 
-export function SeriesForm({ action, series, goals, today, submit }: {
+export function SeriesForm({ action, series, goals, today, submit, from }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   series?: Series;
   goals: { id: string; title: string }[];
   today: string;
   submit: string;
+  /** Set for a "this and future" edit. */
+  from?: string;
 }) {
   const { state, pending, form } = useSaveForm(action, { resetOnSuccess: !series });
   const [repeat, setRepeat] = useState<string>(series ? repeatOf(series) : "daily");
@@ -21,6 +23,7 @@ export function SeriesForm({ action, series, goals, today, submit }: {
   return (
     <form {...form} onReset={() => { setRepeat("daily"); setUnit("daily"); }} className="grid gap-3 sm:grid-cols-2">
       {series && <input type="hidden" name="id" value={series.id} />}
+      {from && <input type="hidden" name="from" value={from} />}
       <label className="text-sm font-medium sm:col-span-2">Title<input className="field" name="title" required maxLength={200} defaultValue={series?.title} /></label>
       <label className="text-sm font-medium sm:col-span-2">Description<textarea className="field" name="description" rows={2} maxLength={4000} defaultValue={series?.description} /></label>
       <label className="text-sm font-medium">Repeats
@@ -42,7 +45,7 @@ export function SeriesForm({ action, series, goals, today, submit }: {
           </div>
         </fieldset>
       )}
-      <label className="text-sm font-medium">First date<input className="field" type="date" name="start_date" required defaultValue={series?.start_date ?? today} /></label>
+      <label className="text-sm font-medium">First date<input className="field" type="date" name="start_date" required min={from} defaultValue={from ?? series?.start_date ?? today} /></label>
       <label className="text-sm font-medium">Ends, optional<input className="field" type="date" name="end_date" defaultValue={series?.end_date ?? ""} /></label>
       <label className="text-sm font-medium">Priority
         <select className="field capitalize" name="priority" defaultValue={series?.priority ?? "medium"}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</select>

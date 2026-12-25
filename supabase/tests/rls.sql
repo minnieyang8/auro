@@ -16,7 +16,7 @@ begin
   update public.profiles set username = 'user_a' where id = '00000000-0000-0000-0000-00000000000a';
   get diagnostics n = row_count;                     assert n = 1, 'A cannot update self';
   begin
-    update public.user_roles set role = 'super_admin';
+    update public.user_roles set role = 'super_admin' where user_id = '00000000-0000-0000-0000-00000000000a';
     raise exception 'role escalation allowed';
   exception when insufficient_privilege then null;
   end;

@@ -21,7 +21,10 @@ export async function organiseItem(form: FormData) {
 export async function deleteItem(form: FormData) {
   const { table, path } = kindOf(form);
   const { supabase } = await requireUser();
-  const { error } = await supabase.from(table).delete().eq("id", formId(form));
+  const id = formId(form);
+  const { error } = table === "task_series"
+    ? await supabase.rpc("delete_series", { p_ids: [id], p_history: form.get("history") === "1" })
+    : await supabase.from(table).delete().eq("id", id);
   if (error) throw new Error(FAILED);
   revalidatePath("/auro", "layout");
   redirect(path);

@@ -12,13 +12,16 @@ export function BulkList({ view, items }: { view: "hidden" | "archived"; items: 
         const chosen = boxes().filter((b) => b.checked).length;
         const button = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
         if (!chosen) { e.preventDefault(); window.alert("Select at least one item first."); }
-        else if (button?.value === "delete" && !window.confirm(`Permanently delete ${chosen} selected item(s)? Deleting a goal removes its milestones, a habit its history, and a repeating task all its occurrences. This cannot be undone.`)) e.preventDefault();
+        else if (button?.value === "delete" && !window.confirm(`Permanently delete ${chosen} selected item(s)? Deleting a goal removes its milestones, a habit its history. Repeating tasks keep completed history unless you ticked the box. This cannot be undone.`)) e.preventDefault();
       }}>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="chip" onClick={() => { const all = boxes(), on = all.some((b) => !b.checked); all.forEach((b) => (b.checked = on)); }}>Select all</button>
         {changes.map(([change, label]) => <button key={change} className="chip" name="change" value={change}>{label}</button>)}
         <button className="chip text-red-800" name="change" value="delete">Delete permanently</button>
       </div>
+      {items.some((i) => i.value.startsWith("series:")) && (
+        <label className="chip gap-2 self-start"><input type="checkbox" name="history" />Also delete completed history of repeating tasks</label>
+      )}
       {items.map((i) => (
         <div key={i.value} className="solid flex items-center gap-3 p-4">
           <input type="checkbox" name="item" value={i.value} aria-label={`Select ${i.title}`} className="size-5 flex-none" />

@@ -9,7 +9,7 @@ Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed
 - Habits: chosen weekdays or N times a week; morning, evening or any time; check-in and undo for the last 7 days; current and best streak; 30-day count; search and routine filter
 - Dashboard: today and the past week, next 7 days, open tasks, habits due today, goals in progress
 - Calendar: day, week (Monday start) and month views; previous, next, today and go-to-date; task due and start dates, repeating tasks, goal targets, dated milestones, habits; complete or check in from the day and week views
-- Repeating tasks: daily, weekly, selected weekdays, monthly, every N days/weeks/months, optional end date; edit, delete or complete one date; edit, hide, archive or delete the series
+- Repeating tasks: daily, weekly, selected weekdays, monthly, every N days/weeks/months, optional end date; edit, delete or complete one date; edit "this and future" or the whole series; hide or archive; delete keeping completed history, or with history if chosen
 - Archive Centre: hidden and archived items of all types, search, type filter, select all, bulk unhide, archive, restore and permanent delete
 - Shared hide, archive, restore and delete for tasks, goals, habits and repeating tasks (`src/lib/organise.ts`, `src/components/ItemActions.tsx`). A new module adds one registry entry plus `hidden_at` and `archived_at` columns
 - "Today" follows each user's timezone, recorded from their device
@@ -18,23 +18,25 @@ Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed
 A series is one row. Its dates are calculated when shown. A task row is created for a date only when you
 complete, edit or organise that one, so looking at the calendar writes nothing. Removed dates are recorded
 in `series_skips`. Archiving or hiding a series removes its unfinished dates from everyday screens;
-completed ones stay as history. Deleting a series removes its completed ones too (the app warns first).
+completed ones stay as history. Deleting a series keeps completed occurrences as ordinary tasks unless you
+choose to delete the history; unfinished ones are removed. "This and future" ends the old series the day
+before and starts a new one, so earlier dates are not recalculated.
 
-## Test results (24 Dec 2026). All automated; no human user testing yet
+## Test results (25 Dec 2026). All automated; no human user testing yet
 | Check | Result |
 |---|---|
-| Unit tests (`npm test`): recurrence, month ends, leap year, timezones, calendar entries, bulk input | 23 passed |
+| Unit tests (`npm test`) | 24 passed |
 | Type check and production build | passed |
-| `npm audit` | 0 vulnerabilities |
-| Isolation SQL tests in `supabase/tests`, local PostgreSQL | 4 of 4 passed |
-| Isolation SQL tests on the live Supabase project, after migration 0004 | **not run**: Supabase asked for confirmation and timed out |
-| Supabase security advisors, live | no findings |
-| Supabase performance advisors, live | 1 warning (duplicate index, below), 5 notes about new unused indexes |
-| Scripted browser runs, two accounts, phone width | 36 checks passed |
+| Isolation SQL tests, local PostgreSQL | 5 of 5 passed |
+| Scripted browser runs, two accounts, phone width, two time zones | 42 checks passed |
+| Supabase security advisors, live (after migration 0005) | no findings |
+| Live SQL test `rls.sql` (profiles, settings, roles) | passed (24 Dec) |
+| Live SQL tests `tasks_rls`, `goals_habits_rls`, `calendar_rls`, `series_history_rls` | **not run**: confirmation prompt could not be completed |
 
+After the live attempts, every app table and `auth.users` listed 0 rows.
 The browser runs used the real app and migrations on a local PostgreSQL 16 with PostgREST. Sign-in was a
 test stand-in, not Supabase Auth, so sign-up, email links and real sessions are **not** covered.
-The scripts are not part of this repository.
+The browser scripts are not part of this repository.
 
 ## Fixed during testing
 - Saving an edit reset dropdowns to their old values, and saving again overwrote the change
@@ -43,7 +45,7 @@ The scripts are not part of this repository.
 - A missing database permission would have blocked deleting a single saved occurrence
 
 ## To do on the live database
-- [ ] Run `supabase/tests/*.sql` (each rolls back, leaving no data)
+- [ ] Run the four SQL tests marked not run above (each rolls back, leaving no data)
 - [ ] Drop `public.tasks_due`, which duplicates `tasks_owner_due`
 
 ## Requires testing by a real user
@@ -69,7 +71,8 @@ The scripts are not part of this repository.
 ## Known limitations
 - Calendar dates have no time of day; there is no drag to reschedule and no external calendar sync
 - An existing one-off task cannot be turned into a repeating one
-- There is no "this and all future" edit; changing a schedule recalculates unsaved past dates too
+- Editing the *whole* series still recalculates unsaved past dates; use "this and future" to avoid that
+- After a "this and future" edit, the earlier part is listed separately as an ended series. Deleting the newer part leaves the earlier one and its history
 - A repeating task's unfinished dates more than 7 days old show in the calendar, not on the dashboard
 - Weekly-target habits appear in the calendar only on days you checked in
 - The Archive Centre shows 100 items of each type; search to reach others. Subtasks and milestones are organised with their parent

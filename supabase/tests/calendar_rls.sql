@@ -14,7 +14,7 @@ declare n int; s uuid := current_setting('test.series')::uuid; mine uuid; t text
 begin
   foreach t in array array['task_series', 'series_skips'] loop
     execute format('select count(*) from public.%I', t) into n;  assert n = 0, 'A reads ' || t;
-    execute format('delete from public.%I', t); get diagnostics n = row_count; assert n = 0, 'A deletes ' || t;
+    execute format('delete from public.%I where user_id = %L', t, '00000000-0000-0000-0000-00000000000b'); get diagnostics n = row_count; assert n = 0, 'A deletes ' || t;
   end loop;
   update public.task_series set title = 'x' where id = s; get diagnostics n = row_count; assert n = 0, 'A updates series';
   begin insert into public.series_skips (series_id, day) values (s, '2026-12-03'); raise exception 'skip intrusion';

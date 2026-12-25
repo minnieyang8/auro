@@ -6,6 +6,8 @@ export type Rule = {
   weekdays: number[];
   start_date: string;
   end_date: string | null;
+  /** Monthly only: the intended day when it differs from the first date's, e.g. 31 after a split on 28 February. */
+  month_day?: number | null;
 };
 
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
@@ -20,8 +22,15 @@ export function occursOn(rule: Rule, day: string): boolean {
     const weeks = (dayNumber(weekStart(day)) - dayNumber(weekStart(rule.start_date))) / 7;
     return rule.weekdays.includes(weekday(day)) && weeks % rule.every === 0;
   }
-  const wanted = Math.min(Number(rule.start_date.slice(8)), daysInMonth(day));
+  const wanted = Math.min(anchorDay(rule), daysInMonth(day));
   return (monthNumber(day) - monthNumber(rule.start_date)) % rule.every === 0 && Number(day.slice(8)) === wanted;
+}
+
+const anchorDay = (rule: Rule) => rule.month_day ?? Number(rule.start_date.slice(8));
+
+/** The month_day to store when a monthly rule is re-saved, so a clamped date doesn't become the new day. */
+export function keptMonthDay(old: Rule, next: Rule): number | null {
+  return old.frequency === "monthly" && next.frequency === "monthly" && occursOn(old, next.start_date) ? anchorDay(old) : null;
 }
 
 export function occurrences(rule: Rule, from: string, to: string): string[] {
@@ -38,6 +47,6 @@ export function describeRule(rule: Rule): string {
   const unit = { daily: "day", weekly: "week", monthly: "month" }[rule.frequency];
   const base = rule.every === 1 ? `Every ${unit}` : `Every ${rule.every} ${unit}s`;
   const on = rule.frequency === "weekly" ? ` on ${rule.weekdays.map((d) => names[d]).join(", ")}`
-    : rule.frequency === "monthly" ? ` on day ${Number(rule.start_date.slice(8))}` : "";
+    : rule.frequency === "monthly" ? ` on day ${anchorDay(rule)}` : "";
   return `${base}${on}, from ${rule.start_date}${rule.end_date ? ` to ${rule.end_date}` : ""}`;
 }

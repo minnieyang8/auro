@@ -32,6 +32,7 @@ export default async function OccurrencePage({ params }: { params: Promise<{ id:
       <Link href={`/auro/calendar?view=day&date=${date}`} className="text-sm font-medium underline">Back to {date}</Link>
       <div className="solid flex flex-wrap items-center gap-2 p-4 text-sm">
         <p className="min-w-0 flex-1">This is <strong>one occurrence</strong>, on {date}.</p>
+        <Link href={`/auro/repeating/${s.id}?from=${date}`} className="chip">Edit this and future</Link>
         <Link href={`/auro/repeating/${s.id}`} className="chip">Edit whole series</Link>
         <form action={completeOccurrence}>{fields}<button className="btn">Mark done</button></form>
         <form action={skipOccurrence}>{fields}<ConfirmButton className="chip text-red-800" message="Delete only this date? The rest of the series stays. This cannot be undone.">Delete this one</ConfirmButton></form>
