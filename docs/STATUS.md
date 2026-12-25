@@ -2,6 +2,14 @@
 Phase numbers follow the master specification of 24 Dec 2026.
 Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed by it.
 
+## Live database test status: PENDING
+- Four live isolation tests from the earlier modules have **not run**: `tasks_rls`, `goals_habits_rls`, `calendar_rls`, `series_history_rls`.
+- Journal and Notes are **local only**. Migration `0006_journal_notes.sql` is **not applied** to the live database and `journal_notes_rls` has not run there.
+- Until 0006 is applied, the Journal, Courses, Notes and Archive Centre screens on this branch will show an error against the live database.
+- No further live tests or changes without the project owner's approval.
+- Read-only check on 25 Dec: 0 accounts, 0 rows in all 12 app tables, no open transactions, and the live schema matched a local build of migrations 0001-0005.
+- Migration 0005 was applied to the live database before approval was asked for.
+
 ## Completed (built; passes automated tests; not yet tried by a real user)
 - Accounts, profiles, settings and roles with Row Level Security (Phase 1)
 - Tasks: create, edit, complete, priority, dates, category, tags, subtasks, goal link, search, filters, sorting, paging
@@ -12,6 +20,10 @@ Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed
 - Repeating tasks: daily, weekly, selected weekdays, monthly, every N days/weeks/months, optional end date; edit, delete or complete one date; edit "this and future" or the whole series; hide or archive; delete keeping completed history, or with history if chosen
 - Archive Centre: hidden and archived items of all types, search, type filter, select all, bulk unhide, archive, restore and permanent delete
 - Shared hide, archive, restore and delete for tasks, goals, habits and repeating tasks (`src/lib/organise.ts`, `src/components/ItemActions.tsx`). A new module adds one registry entry plus `hidden_at` and `archived_at` columns
+- Journal: daily, free-writing, gratitude and reflection entries; optional guided prompt and mood; edit; search; month and type filters. Entry text is not shown on the dashboard or calendar
+- DMITRI courses: semesters, courses, modules and topics (add, rename, delete)
+- DMITRI academic notes: source type (lecture, faculty, prescribed text, supplementary, personal); link to a semester, course, module or topic; filtering includes everything underneath; search; edit. Stored separately from the journal
+- Journal entries and notes use the same hide, archive, restore and delete system and appear in the Archive Centre
 - "Today" follows each user's timezone, recorded from their device
 
 ## How repeating tasks are stored
@@ -25,10 +37,11 @@ before and starts a new one, so earlier dates are not recalculated.
 ## Test results (25 Dec 2026). All automated; no human user testing yet
 | Check | Result |
 |---|---|
-| Unit tests (`npm test`) | 24 passed |
+| Unit tests (`npm test`) | 29 passed |
 | Type check and production build | passed |
-| Isolation SQL tests, local PostgreSQL | 5 of 5 passed |
-| Scripted browser runs, two accounts, phone width, two time zones | 42 checks passed |
+| Isolation SQL tests, local PostgreSQL | 6 of 6 passed |
+| Scripted browser runs, two accounts, phone width, two time zones | 51 checks passed |
+| Dependency audit (`npm audit`) | 0 vulnerabilities |
 | Supabase security advisors, live (after migration 0005) | no findings |
 | Live SQL test `rls.sql` (profiles, settings, roles) | passed (24 Dec) |
 | Live SQL tests `tasks_rls`, `goals_habits_rls`, `calendar_rls`, `series_history_rls` | **not run**: confirmation prompt could not be completed |
@@ -45,8 +58,9 @@ The browser scripts are not part of this repository.
 - A missing database permission would have blocked deleting a single saved occurrence
 
 ## To do on the live database
-- [ ] Run the four SQL tests marked not run above (each rolls back, leaving no data)
-- [ ] Drop `public.tasks_due`, which duplicates `tasks_owner_due`
+- [ ] Run the four SQL tests marked not run above (each rolls back, leaving no data) — needs approval
+- [ ] Apply `0006_journal_notes.sql` (adds three tables; changes no existing table), then run `journal_notes_rls` — needs approval
+- [ ] Drop `public.tasks_due`, which duplicates `tasks_owner_due` — needs approval
 
 ## Requires testing by a real user
 - Email sign-up, verification, sign-in, sign-out, password reset
@@ -62,13 +76,19 @@ The browser scripts are not part of this repository.
 - Reminders: a delivery method (web push keys or email) and a scheduled job
 
 ## Not started
-- Phase 2 remainder: checklists, reminders, task history, finance, wishlist, career, journal
-- Phase 3 health, 4 vision board, 5 DMITRI, 6 GOO, 7 messaging and rooms
+- Phase 2 remainder: checklists, reminders, task history, finance, wishlist, career
+- Phase 3 health, 4 vision board, the rest of 5 DMITRI (syllabus tracking, lecture uploads, timetable, attendance, marks, planner), 6 GOO, 7 messaging and rooms
 - Phase 8 notifications and integrations; dashboard widget organisation
 - Phase 9 security review and end-to-end tests
 - Profile images, account deletion, data export, admin area, offline support
 
 ## Known limitations
+- Journal and notes are text only. Private attachments need Supabase Storage with its own access rules, not yet set up
+- The journal is browsed by month filter, not on a calendar
+- Courses have a name only: no course code, faculty, credits, description or topic progress
+- Semesters, courses, modules and topics cannot be hidden or archived, or moved to a different parent; deleting one deletes what is under it (notes are kept, unlinked)
+- Journal entry titles (not the text) are listed in the Archive Centre when hidden or archived
+- Journal and notes are private between app accounts, but not end-to-end encrypted: whoever administers the Supabase project can read them
 - Calendar dates have no time of day; there is no drag to reschedule and no external calendar sync
 - An existing one-off task cannot be turned into a repeating one
 - Editing the *whole* series still recalculates unsaved past dates; use "this and future" to avoid that

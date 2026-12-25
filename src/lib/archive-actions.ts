@@ -20,5 +20,5 @@ export async function bulkOrganise(form: FormData) {
       : await table.delete().in("id", ids);
     if (error) throw new Error(FAILED);
   }
-  revalidatePath("/auro", "layout");
+  revalidatePath("/", "layout");
 }

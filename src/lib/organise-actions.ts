@@ -15,7 +15,7 @@ export async function organiseItem(form: FormData) {
   const patch = patchFor(String(form.get("change")));
   if (!patch) throw new Error("Unknown action.");
   if (!(await updateOwned(kindOf(form).table, formId(form), patch))) throw new Error(FAILED);
-  revalidatePath("/auro", "layout");
+  revalidatePath("/", "layout");
 }
 
 export async function deleteItem(form: FormData) {
@@ -26,6 +26,6 @@ export async function deleteItem(form: FormData) {
     ? await supabase.rpc("delete_series", { p_ids: [id], p_history: form.get("history") === "1" })
     : await supabase.from(table).delete().eq("id", id);
   if (error) throw new Error(FAILED);
-  revalidatePath("/auro", "layout");
+  revalidatePath("/", "layout");
   redirect(path);
 }
