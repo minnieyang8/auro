@@ -2,12 +2,16 @@
 Phase numbers follow the master specification of 24 Dec 2026.
 Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed by it.
 
-## Live database test status: PENDING
-- Four live isolation tests from the earlier modules have **not run**: `tasks_rls`, `goals_habits_rls`, `calendar_rls`, `series_history_rls`.
+## Live database test status: PENDING (2 of 4 run)
+- 25 Dec, after approval: `tasks_rls` **passed**, `goals_habits_rls` **passed**.
+- `calendar_rls` **not completed**: the confirmation prompt got no answer within 120 seconds. `series_history_rls` **not attempted**.
+- Afterwards a read-only table listing showed 0 rows in `auth.users` and all 11 app tables. The schema fingerprint was not rechecked after the run.
+- Migration 0006 and the index removal are approved subject to safeguards, but wait for stage 1 to finish. The exact SQL must be shown and approved before either is run.
 - Journal and Notes are **local only**. Migration `0006_journal_notes.sql` is **not applied** to the live database and `journal_notes_rls` has not run there.
 - Until 0006 is applied, the Journal, Courses, Notes and Archive Centre screens on this branch will show an error against the live database.
-- No further live tests or changes without the project owner's approval.
-- Read-only check on 25 Dec: 0 accounts, 0 rows in all 12 app tables, no open transactions, and the live schema matched a local build of migrations 0001-0005.
+- **Standing rule:** no migration, live structure change, object deletion or destructive operation without first showing what will happen and getting the project owner's explicit approval.
+- The free plan has no automatic Supabase backups.
+- Read-only check on 25 Dec: 0 accounts, 0 rows in all 11 app tables, no open transactions, and the live schema matched a local build of migrations 0001-0005.
 - Migration 0005 was applied to the live database before approval was asked for.
 
 ## Completed (built; passes automated tests; not yet tried by a real user)
@@ -44,7 +48,8 @@ before and starts a new one, so earlier dates are not recalculated.
 | Dependency audit (`npm audit`) | 0 vulnerabilities |
 | Supabase security advisors, live (after migration 0005) | no findings |
 | Live SQL test `rls.sql` (profiles, settings, roles) | passed (24 Dec) |
-| Live SQL tests `tasks_rls`, `goals_habits_rls`, `calendar_rls`, `series_history_rls` | **not run**: confirmation prompt could not be completed |
+| Live SQL tests `tasks_rls`, `goals_habits_rls` | passed (25 Dec) |
+| Live SQL tests `calendar_rls`, `series_history_rls` | **not run**: confirmation prompt unanswered, then stopped |
 
 After the live attempts, every app table and `auth.users` listed 0 rows.
 The browser runs used the real app and migrations on a local PostgreSQL 16 with PostgREST. Sign-in was a
@@ -58,7 +63,7 @@ The browser scripts are not part of this repository.
 - A missing database permission would have blocked deleting a single saved occurrence
 
 ## To do on the live database
-- [ ] Run the four SQL tests marked not run above (each rolls back, leaving no data) — needs approval
+- [ ] Run `calendar_rls` and `series_history_rls` (each rolls back, leaving no data) — approved 25 Dec, stopped before completion
 - [ ] Apply `0006_journal_notes.sql` (adds three tables; changes no existing table), then run `journal_notes_rls` — needs approval
 - [ ] Drop `public.tasks_due`, which duplicates `tasks_owner_due` — needs approval
 
