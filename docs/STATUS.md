@@ -2,11 +2,13 @@
 Phase numbers follow the master specification of 24 Dec 2026.
 Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed by it.
 
-## Live database test status: stage 1 complete (26 Dec 2026)
+## Live database test status: stages 1 and 2 complete (26 Dec 2026)
 - All four earlier-module isolation tests **passed** on the live database: `tasks_rls`, `goals_habits_rls`, `calendar_rls` (25 Dec), `series_history_rls` (26 Dec).
 - Cleanup verified: 0 accounts, 0 rows in all 11 app tables, no open transactions.
 - Live schema matched a clean local build of migrations 0001-0005 on columns, enums, constraints, indexes, RLS switches, policies, functions, triggers and table, column and function permissions.
-- Stage 2 (migration `0006_journal_notes.sql` and its test) is **not applied**: waiting for separate approval of the exact SQL. Until then the Journal, Courses, Notes and Archive Centre screens will error against the live database.
+- Stage 2: migration `0006_journal_notes.sql` **applied** after approval (SHA-256 `fcd0d382128e6be15f710e75c748579096d0c211e73fc5cf254be92c7126a383`). The text Supabase recorded matches the file byte for byte, and `journal_notes_rls` **passed**.
+- After stage 2: 0 accounts, 0 rows in all 14 app tables, no open transactions, live structure and permissions matched a local build of migrations 0001-0006, security advisors reported no findings.
+- A unit with others under it cannot be deleted on its own (foreign key, no cascade). One statement that deletes a parent together with all its children is still allowed for their owner; the app deletes hierarchies only through the confirmed preview.
 - Stage 3 (dropping `tasks_due`) is not started.
 - Backup: the free plan has no automatic backups. The owner accepted rebuilding from the repository migrations while the database is empty.
 - **Standing rule:** no migration, live structure change, object deletion or destructive operation without first showing what will happen and getting the project owner's explicit approval.
@@ -44,9 +46,9 @@ before and starts a new one, so earlier dates are not recalculated.
 | Isolation SQL tests, local PostgreSQL | 6 of 6 passed |
 | Scripted browser runs, two accounts, phone width, two time zones | 52 checks passed (all rerun 26 Dec) |
 | Dependency audit (`npm audit`) | 0 vulnerabilities |
-| Supabase security advisors, live (after migration 0005) | no findings |
+| Supabase security advisors, live (after migration 0006) | no findings |
 | Live SQL test `rls.sql` (profiles, settings, roles) | passed (24 Dec) |
-| Live SQL tests `tasks_rls`, `goals_habits_rls`, `calendar_rls`, `series_history_rls` | passed (25-26 Dec) |
+| Live SQL tests `tasks_rls`, `goals_habits_rls`, `calendar_rls`, `series_history_rls`, `journal_notes_rls` | passed (25-26 Dec) |
 
 After the live attempts, every app table and `auth.users` listed 0 rows.
 The browser runs used the real app and migrations on a local PostgreSQL 16 with PostgREST. Sign-in was a
@@ -60,7 +62,6 @@ The browser scripts are not part of this repository.
 - A missing database permission would have blocked deleting a single saved occurrence
 
 ## To do on the live database
-- [ ] Apply `0006_journal_notes.sql` (adds three tables and the `delete_unit_tree` function; no existing data, policy or permission changes; its links to `auth.users` add internal foreign-key triggers there), then run `journal_notes_rls` — needs approval
 - [ ] Drop `public.tasks_due`, which duplicates `tasks_owner_due` — needs approval
 
 ## Requires testing by a real user
