@@ -34,6 +34,60 @@ begin
   select count(*) into n from public.academic_units; assert n = 0, 'children left behind';
   select count(*) into n from public.study_notes where id = note and unit_id is null; assert n = 1, 'note lost with its course';
 end $$;
+-- Every operation the screens perform, as a signed-in owner.
+do $$
+declare n int; e uuid; note uuid; s1 uuid; s2 uuid; c uuid; c2 uuid; m uuid; m2 uuid; tp uuid; t text; row_id uuid;
+  theirs uuid := current_setting('test.unit')::uuid;
+begin
+  insert into public.journal_entries (entry_date, kind, title, prompt, body, mood) values ('2026-12-02', 'free', 'A', 'p', 'text', 3) returning id into e;
+  update public.journal_entries set entry_date = '2026-12-03', kind = 'daily', title = 'A2', prompt = '', body = 'more', mood = null where id = e;
+  get diagnostics n = row_count; assert n = 1, 'edit entry';
+  insert into public.study_notes (title, body, source, unit_id) values ('N', 'b', 'lecture', null) returning id into note;
+  update public.study_notes set title = 'N2', body = 'c', source = 'faculty' where id = note;
+  get diagnostics n = row_count; assert n = 1, 'edit note';
+  foreach t in array array['journal_entries', 'study_notes'] loop
+    row_id := case t when 'journal_entries' then e else note end;
+    execute format('update public.%I set hidden_at = now() where id = %L', t, row_id);
+    execute format('update public.%I set hidden_at = null where id = %L', t, row_id);
+    execute format('update public.%I set archived_at = now() where id = %L', t, row_id);
+    execute format('update public.%I set archived_at = null, hidden_at = null where id = %L', t, row_id);
+    get diagnostics n = row_count; assert n = 1, 'organise ' || t;
+  end loop;
+
+  insert into public.academic_units (kind, name) values ('semester', 'S1') returning id into s1;
+  insert into public.academic_units (kind, name) values ('semester', 'S2') returning id into s2;
+  insert into public.academic_units (kind, name, parent_id) values ('course', 'C', s1) returning id into c;
+  insert into public.academic_units (kind, name, parent_id) values ('course', 'C2', s1) returning id into c2;
+  insert into public.academic_units (kind, name, parent_id) values ('module', 'M', c) returning id into m;
+  insert into public.academic_units (kind, name, parent_id) values ('module', 'M2', c2) returning id into m2;
+  insert into public.academic_units (kind, name, parent_id) values ('topic', 'T', m) returning id into tp;
+  update public.study_notes set unit_id = tp where id = note;
+  update public.academic_units set name = 'C renamed' where id = c;
+  update public.academic_units set parent_id = s2 where id = c;
+  update public.academic_units set parent_id = null where id = c;
+  update public.academic_units set parent_id = c2 where id = m;
+  update public.academic_units set parent_id = m2 where id = tp;
+  get diagnostics n = row_count; assert n = 1, 'move topic';
+  select count(*) into n from public.study_notes where id = note and unit_id = tp; assert n = 1, 'move lost the link';
+  begin update public.academic_units set parent_id = s1 where id = tp; raise exception 'moved to wrong level';
+  exception when foreign_key_violation then null; end;
+  begin update public.academic_units set parent_id = theirs where id = c; raise exception 'moved under foreign unit';
+  exception when foreign_key_violation then null; end;
+  begin update public.academic_units set parent_id = null where id = m; raise exception 'module left without a course';
+  exception when check_violation then null; end;
+  begin update public.academic_units set parent_id = s2 where id = s1; raise exception 'semester given a parent';
+  exception when check_violation then null; end;
+  begin update public.academic_units set kind = 'course' where id = s1; raise exception 'kind changed';
+  exception when insufficient_privilege then null; end;
+  begin update public.study_notes set user_id = '00000000-0000-0000-0000-00000000000b' where id = note; raise exception 'note given away';
+  exception when insufficient_privilege then null; end;
+
+  update public.study_notes set archived_at = now() where id = note;
+  delete from public.academic_units where id = m2;
+  select count(*) into n from public.study_notes where id = note and unit_id is null and archived_at is not null and body = 'c'; assert n = 1, 'archived note changed by unit deletion';
+  delete from public.study_notes where id = note;    get diagnostics n = row_count; assert n = 1, 'delete note';
+  delete from public.journal_entries where id = e;   get diagnostics n = row_count; assert n = 1, 'delete entry';
+end $$;
 set local role anon;
 do $$
 declare t text;

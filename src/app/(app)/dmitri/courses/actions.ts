@@ -22,6 +22,13 @@ export async function renameUnit(form: FormData) {
   revalidatePath("/dmitri", "layout");
 }
 
+/** The database rejects a parent at the wrong level or belonging to someone else. */
+export async function moveUnit(form: FormData) {
+  const parent_id = form.get("parent_id") ? formId(form, "parent_id") : null;
+  if (!(await updateOwned("academic_units", formId(form), { parent_id }))) throw new Error(FAILED);
+  revalidatePath("/dmitri", "layout");
+}
+
 export async function deleteUnit(form: FormData) {
   const { supabase } = await requireUser();
   const { error } = await supabase.from("academic_units").delete().eq("id", formId(form));

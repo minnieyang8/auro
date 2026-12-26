@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { CHILD, UNIT_KINDS, unitPaths, type Unit } from "@/lib/notes";
 import { loadUnits } from "@/lib/units";
-import { addUnit, deleteUnit, renameUnit } from "./actions";
+import { addUnit, deleteUnit, moveUnit, renameUnit } from "./actions";
 
 export const metadata = { title: "Courses" };
 
@@ -42,6 +42,16 @@ export default async function Courses() {
                   <input className="field" key={unit.name} name="name" required maxLength={200} defaultValue={unit.name} aria-label={`Name of ${unit.name}`} />
                   <button className="chip">Rename</button>
                 </form>
+                {unit.kind !== "semester" && (
+                  <form action={moveUnit} className="flex gap-2">
+                    <input type="hidden" name="id" value={unit.id} />
+                    <select className="field" key={unit.parent_id ?? ""} name="parent_id" required={unit.kind !== "course"} defaultValue={unit.parent_id ?? ""} aria-label={`Move ${unit.name} to`}>
+                      {unit.kind === "course" && <option value="">No semester</option>}
+                      {tree.filter((t) => CHILD[t.unit.kind] === unit.kind).map((t) => <option key={t.id} value={t.id}>{t.path}</option>)}
+                    </select>
+                    <button className="chip">Move</button>
+                  </form>
+                )}
                 <form action={deleteUnit}>
                   <input type="hidden" name="id" value={unit.id} />
                   <ConfirmButton className="chip text-red-800" message={`Permanently delete ${unit.name} and everything under it? Notes are kept but unlinked.`}>Delete</ConfirmButton>

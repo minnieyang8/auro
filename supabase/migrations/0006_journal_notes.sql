@@ -65,7 +65,7 @@ end $$;
 
 grant insert (entry_date, kind, title, prompt, body, mood),
       update (entry_date, kind, title, prompt, body, mood, hidden_at, archived_at) on public.journal_entries to authenticated;
-grant insert (kind, name, parent_id), update (name) on public.academic_units to authenticated;
+grant insert (kind, name, parent_id), update (name, parent_id) on public.academic_units to authenticated;
 grant insert (title, body, source, unit_id), update (title, body, source, unit_id, hidden_at, archived_at) on public.study_notes to authenticated;
 
 create trigger journal_touch before update on public.journal_entries for each row execute function public.touch_updated_at();

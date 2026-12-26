@@ -23,8 +23,8 @@ Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed
 - Archive Centre: hidden and archived items of all types, search, type filter, select all, bulk unhide, archive, restore and permanent delete
 - Shared hide, archive, restore and delete for tasks, goals, habits and repeating tasks (`src/lib/organise.ts`, `src/components/ItemActions.tsx`). A new module adds one registry entry plus `hidden_at` and `archived_at` columns
 - Journal: daily, free-writing, gratitude and reflection entries; optional guided prompt and mood; edit; search; month and type filters. Entry text is not shown on the dashboard or calendar
-- DMITRI courses: semesters, courses, modules and topics (add, rename, delete)
-- DMITRI academic notes: source type (lecture, faculty, prescribed text, supplementary, personal); link to a semester, course, module or topic; filtering includes everything underneath; search; edit. Stored separately from the journal
+- DMITRI courses: semesters, courses, modules and topics (add, rename, move, delete). Moving keeps linked notes
+- DMITRI academic notes: source type (lecture, faculty, prescribed text, supplementary, personal); link to a semester, course, module or topic; filtering includes everything underneath; a "Not linked" filter for notes without a unit; search; edit. Stored separately from the journal
 - Journal entries and notes use the same hide, archive, restore and delete system and appear in the Archive Centre
 - "Today" follows each user's timezone, recorded from their device
 
@@ -42,7 +42,7 @@ before and starts a new one, so earlier dates are not recalculated.
 | Unit tests (`npm test`) | 29 passed |
 | Type check and production build | passed |
 | Isolation SQL tests, local PostgreSQL | 6 of 6 passed |
-| Scripted browser runs, two accounts, phone width, two time zones | 51 checks passed |
+| Scripted browser runs, two accounts, phone width, two time zones | 52 checks passed (journal and notes rerun 26 Dec) |
 | Dependency audit (`npm audit`) | 0 vulnerabilities |
 | Supabase security advisors, live (after migration 0005) | no findings |
 | Live SQL test `rls.sql` (profiles, settings, roles) | passed (24 Dec) |
@@ -87,7 +87,8 @@ The browser scripts are not part of this repository.
 - Journal and notes are text only. Private attachments need Supabase Storage with its own access rules, not yet set up
 - The journal is browsed by month filter, not on a calendar
 - Courses have a name only: no course code, faculty, credits, description or topic progress
-- Semesters, courses, modules and topics cannot be hidden or archived, or moved to a different parent; deleting one deletes what is under it (notes are kept, unlinked)
+- Semesters, courses, modules and topics cannot be hidden or archived, or changed from one level to another; they are listed by name, with no manual ordering
+- Deleting a unit deletes what is under it. Notes are kept but unlinked, with no record of where they were, and are relinked one at a time
 - Journal entry titles (not the text) are listed in the Archive Centre when hidden or archived
 - Journal and notes are private between app accounts, but not end-to-end encrypted: whoever administers the Supabase project can read them
 - Calendar dates have no time of day; there is no drag to reschedule and no external calendar sync

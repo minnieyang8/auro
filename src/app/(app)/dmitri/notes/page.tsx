@@ -23,7 +23,8 @@ export default async function Notes({ searchParams }: { searchParams: Promise<Se
   const page = Math.max(1, Math.floor(Number(params.page)) || 1);
   const { supabase } = await requireUser();
   let query = applyView(supabase.from("study_notes").select("*", { count: "exact" }), view);
-  if (unit) query = query.in("unit_id", withDescendants(units, unit));
+  if (params.unit === "none") query = query.is("unit_id", null);
+  else if (unit) query = query.in("unit_id", withDescendants(units, unit));
   if (source) query = query.eq("source", source);
   if (params.q) query = query.ilike("search", likePattern(params.q.slice(0, 100)));
   const { data, count, error } = await query.order("updated_at", { ascending: false }).order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
@@ -41,7 +42,7 @@ export default async function Notes({ searchParams }: { searchParams: Promise<Se
       <form className="solid grid gap-2 p-3 sm:grid-cols-4" action="/dmitri/notes" key={JSON.stringify(params)}>
         <input type="hidden" name="view" value={view} />
         <input className="field sm:col-span-2" type="search" name="q" placeholder="Search notes" aria-label="Search notes" defaultValue={params.q} />
-        <select className="field" name="unit" aria-label="Course or topic" defaultValue={unit ?? ""}><option value="">Everything</option>{paths.map((u) => <option key={u.id} value={u.id}>{u.path}</option>)}</select>
+        <select className="field" name="unit" aria-label="Course or topic" defaultValue={params.unit === "none" ? "none" : unit ?? ""}><option value="">Everything</option><option value="none">Not linked</option>{paths.map((u) => <option key={u.id} value={u.id}>{u.path}</option>)}</select>
         <select className="field" name="source" aria-label="Source" defaultValue={source ?? ""}><option value="">All sources</option>{Object.entries(SOURCES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <button className="btn sm:col-span-4">Apply</button>
       </form>
@@ -50,7 +51,7 @@ export default async function Notes({ searchParams }: { searchParams: Promise<Se
         <article key={n.id} className="solid flex flex-col gap-2 p-4">
           <Link href={`/dmitri/notes/${n.id}`} className="min-w-0 break-words">
             <span className="font-semibold">{n.title}</span>
-            <span className="block text-xs">{[SOURCES[n.source], n.unit_id && path.get(n.unit_id)].filter(Boolean).join(" · ")}</span>
+            <span className="block text-xs">{[SOURCES[n.source], n.unit_id ? path.get(n.unit_id) : "Not linked"].filter(Boolean).join(" · ")}</span>
           </Link>
           <ItemActions kind="note" item={n} />
         </article>
