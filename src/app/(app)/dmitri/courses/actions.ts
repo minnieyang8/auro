@@ -1,6 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { UNIT_KINDS } from "@/lib/notes";
+import { isUuid } from "@/lib/organise";
 import { FAILED, formId, updateOwned } from "@/lib/server-actions";
 import { requireUser } from "@/lib/supabase/server";
 
@@ -29,9 +31,16 @@ export async function moveUnit(form: FormData) {
   revalidatePath("/dmitri", "layout");
 }
 
+/** Deletes a unit and everything under it, only as previewed and confirmed. */
 export async function deleteUnit(form: FormData) {
+  const id = formId(form);
+  const again = `/dmitri/courses/delete/${id}`;
+  if (form.get("confirm") !== "on") redirect(again);
+  const ids = (key: string) => form.getAll(key).map(String).filter(isUuid);
   const { supabase } = await requireUser();
-  const { error } = await supabase.from("academic_units").delete().eq("id", formId(form));
+  const { error } = await supabase.rpc("delete_unit_tree", { p_id: id, p_units: ids("unit"), p_notes: ids("note") });
+  if (error?.message === "contents changed") redirect(`${again}?changed=1`);
   if (error) throw new Error(FAILED);
   revalidatePath("/dmitri", "layout");
+  redirect("/dmitri/courses");
 }

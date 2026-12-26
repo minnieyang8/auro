@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ConfirmButton } from "@/components/ConfirmButton";
 import { CHILD, UNIT_KINDS, unitPaths, type Unit } from "@/lib/notes";
 import { loadUnits } from "@/lib/units";
-import { addUnit, deleteUnit, moveUnit, renameUnit } from "./actions";
+import { addUnit, moveUnit, renameUnit } from "./actions";
 
 export const metadata = { title: "Courses" };
 
@@ -52,10 +51,7 @@ export default async function Courses() {
                     <button className="chip">Move</button>
                   </form>
                 )}
-                <form action={deleteUnit}>
-                  <input type="hidden" name="id" value={unit.id} />
-                  <ConfirmButton className="chip text-red-800" message={`Permanently delete ${unit.name} and everything under it? Notes are kept but unlinked.`}>Delete</ConfirmButton>
-                </form>
+                <Link href={`/dmitri/courses/delete/${unit.id}`} className="chip self-start text-red-800">Delete…</Link>
               </div>
             </details>
           </section>

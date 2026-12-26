@@ -28,7 +28,7 @@ create table public.academic_units (
   unique (id, user_id, kind),
   check (kind <> 'semester' or parent_id is null),
   check (kind not in ('module', 'topic') or parent_id is not null),
-  foreign key (parent_id, user_id, parent_kind) references public.academic_units (id, user_id, kind) on delete cascade
+  foreign key (parent_id, user_id, parent_kind) references public.academic_units (id, user_id, kind)  -- no cascade: see delete_unit_tree
 );
 
 create table public.study_notes (
@@ -70,3 +70,26 @@ grant insert (title, body, source, unit_id), update (title, body, source, unit_i
 
 create trigger journal_touch before update on public.journal_entries for each row execute function public.touch_updated_at();
 create trigger notes_touch before update on public.study_notes for each row execute function public.touch_updated_at();
+
+-- The only way to delete a unit together with what is under it. The caller passes the units and
+-- linked notes the user was shown; if either has changed since, nothing is deleted.
+create function public.delete_unit_tree(p_id uuid, p_units uuid[], p_notes uuid[]) returns void
+language plpgsql security invoker set search_path = '' as $$
+declare units uuid[]; notes uuid[];
+begin
+  perform 1 from public.academic_units where id = any(p_units) for update;
+  with recursive tree as (
+    select id from public.academic_units where id = p_id
+    union all
+    select c.id from public.academic_units c join tree t on c.parent_id = t.id
+  )
+  select coalesce(array_agg(id order by id), '{}') into units from tree;
+  if units = '{}' then raise exception 'unit not available'; end if;
+  select coalesce(array_agg(id order by id), '{}') into notes from public.study_notes where unit_id = any(units);
+  if units <> array(select x from unnest(p_units) x order by x) or notes <> array(select x from unnest(p_notes) x order by x) then
+    raise exception 'contents changed';
+  end if;
+  delete from public.academic_units where id = any(units);  -- one statement; notes are unlinked, not deleted
+end $$;
+revoke execute on function public.delete_unit_tree(uuid, uuid[], uuid[]) from public, anon;
+grant execute on function public.delete_unit_tree(uuid, uuid[], uuid[]) to authenticated;
