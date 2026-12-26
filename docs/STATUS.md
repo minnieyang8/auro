@@ -10,8 +10,6 @@ Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed
 - Stage 3 (dropping `tasks_due`) is not started.
 - Backup: the free plan has no automatic backups. The owner accepted rebuilding from the repository migrations while the database is empty.
 - **Standing rule:** no migration, live structure change, object deletion or destructive operation without first showing what will happen and getting the project owner's explicit approval.
-- The free plan has no automatic Supabase backups.
-- Read-only check on 25 Dec: 0 accounts, 0 rows in all 11 app tables, no open transactions, and the live schema matched a local build of migrations 0001-0005.
 - Migration 0005 was applied to the live database before approval was asked for.
 
 ## Completed (built; passes automated tests; not yet tried by a real user)
@@ -62,7 +60,7 @@ The browser scripts are not part of this repository.
 - A missing database permission would have blocked deleting a single saved occurrence
 
 ## To do on the live database
-- [ ] Apply `0006_journal_notes.sql` (adds three tables; changes no existing table), then run `journal_notes_rls` — needs approval
+- [ ] Apply `0006_journal_notes.sql` (adds three tables; no existing data, policy or permission changes; its links to `auth.users` add internal foreign-key triggers there), then run `journal_notes_rls` — needs approval
 - [ ] Drop `public.tasks_due`, which duplicates `tasks_owner_due` — needs approval
 
 ## Requires testing by a real user
