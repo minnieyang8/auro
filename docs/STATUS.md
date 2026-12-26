@@ -9,7 +9,8 @@ Work after Phase 1 is on the `phase-2-tasks` branch. `main` has not been changed
 - Stage 2: migration `0006_journal_notes.sql` **applied** after approval (SHA-256 `fcd0d382128e6be15f710e75c748579096d0c211e73fc5cf254be92c7126a383`). The text Supabase recorded matches the file byte for byte, and `journal_notes_rls` **passed**.
 - After stage 2: 0 accounts, 0 rows in all 14 app tables, no open transactions, live structure and permissions matched a local build of migrations 0001-0006, security advisors reported no findings.
 - A unit with others under it cannot be deleted on its own (foreign key, no cascade). One statement that deletes a parent together with all its children is still allowed for their owner; the app deletes hierarchies only through the confirmed preview.
-- Stage 3 (dropping `tasks_due`) is not started.
+- **Migration 0006 is live. Journal, Courses and Notes still require real-user application testing**: they have only been tested with scripts, and the app is not deployed.
+- Stage 3 (dropping `tasks_due`): inspected on 26 Dec, **not removed**, waiting for explicit approval of `drop index public.tasks_due;`.
 - Backup: the free plan has no automatic backups. The owner accepted rebuilding from the repository migrations while the database is empty.
 - **Standing rule:** no migration, live structure change, object deletion or destructive operation without first showing what will happen and getting the project owner's explicit approval.
 - Migration 0005 was applied to the live database before approval was asked for.
@@ -65,6 +66,9 @@ The browser scripts are not part of this repository.
 - [ ] Drop `public.tasks_due`, which duplicates `tasks_owner_due` — needs approval
 
 ## Requires testing by a real user
+- Journal: write, edit, search, filter, hide, archive, restore and delete entries
+- DMITRI Courses: add, rename, move, and delete through the preview screen
+- DMITRI Notes: write, link, relink, search, filter (including "Not linked"), hide, archive and delete
 - Email sign-up, verification, sign-in, sign-out, password reset
 - Profile editing, unique usernames, home environment preference
 - Tasks, goals, habits, calendar, repeating tasks and the Archive Centre on a real phone and computer
