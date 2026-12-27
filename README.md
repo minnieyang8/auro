@@ -21,4 +21,4 @@ Next.js (App Router), TypeScript, Tailwind, Supabase (Auth, Postgres, Row Level 
 Create a Google Cloud OAuth client, add it under Supabase > Authentication > Providers > Google,
 enable manual identity linking, then set `NEXT_PUBLIC_GOOGLE_AUTH=true`.
 
-See `docs/STATUS.md` for the development checklist.
+See `docs/STATUS.md` for the development checklist.Testing version.
